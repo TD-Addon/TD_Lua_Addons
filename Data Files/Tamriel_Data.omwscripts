@@ -13,3 +13,4 @@ LOAD: scripts/TamrielData/load_weather.lua
 CUSTOM: scripts/TamrielData/lib/actor_summons.lua
 CUSTOM: scripts/TamrielData/lib/container_banish.lua
 PLAYER: scripts/TamrielData/player_weather.lua
+PLAYER: scripts/TamrielData/player_debug_window.lua
