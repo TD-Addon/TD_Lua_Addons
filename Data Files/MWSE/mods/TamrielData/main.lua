@@ -265,21 +265,28 @@ local function limitAlmsiviIntervention(e)
 	end
 end
 
--- Checks the player's race and replaces it with an animation file if one is needed
+-- Create the player mesh from an animation file, ensuring it gets that file's skeleton (e.g. tail bones).
+---@param file string
+local function setPlayerSkeleton(file)
+	tes3.player.mesh = file
+	tes3.player.baseObject.mesh = ""
+end
+
+-- Checks the player's race and replaces it with an animation file if one is needed. Should be expanded more for races in the future (such Minotaurs)
 local function fixPlayerAnimations()
-	if tes3.player.object.race.id == "T_Els_Ohmes-raht" or tes3.player.object.race.id == "T_Els_Suthay" or tes3.player.object.race.id == "T_Els_Tojay" then
-		if tes3.player.object.female then
-			tes3.loadAnimation({ reference = tes3.player, file = "epos_kha_upr_anim_f.nif" })
+	if tes3.player.object.race.id == "T_Els_Ohmes-raht" or tes3.player.object.race.id == "T_Els_Suthay" then
+		if tes3.player.object.female == true then
+			setPlayerSkeleton("epos_kha_upr_anim_f.nif")
 		else
-			tes3.loadAnimation({ reference = tes3.player, file = "epos_kha_upr_anim_m.nif" })
+			setPlayerSkeleton("epos_kha_upr_anim_m.nif")
 		end
 	elseif tes3.player.object.race.id == "T_Bkm_Naga" or tes3.player.object.race.id == "T_Bkm_Sarpa" then
-		tes3.loadAnimation({ reference = tes3.player, file = "argonian_swimkna.nif" })
+		setPlayerSkeleton("argonian_swimkna.nif")
 	elseif tes3.player.object.race.id == "T_Aka_Tsaesci" then
-		tes3.loadAnimation({ reference = tes3.player, file = "pi_tsa_base_anim.nif" })
+		setPlayerSkeleton("pi_tsa_base_anim.nif")
 	elseif tes3.player.object.race.id == "T_Cyr_Minotaur" then
-		tes3.loadAnimation({ reference = tes3.player, file = "pc_min_base_anim.nif" })
-	end
+		setPlayerSkeleton("pc_min_base_anim.nif")
+    end
 end
 
 -- Setup MCM
