@@ -2,6 +2,8 @@ Settings_TamrielData_page01Main_Description: "Konfiguracja dodatku Lua do Tamrie
 Settings_TamrielData_page01Main_group01Main: "Główne"
 Settings_TamrielData_page01Main_group01Main_restrictEquipment: "Ograniczenia Ekwipunku dla Ras Dodanych w Tamriel Data"
 Settings_TamrielData_page01Main_group01Main_restrictEquipment_Description: "Powstrzymuje rasy dodane w Tamriel Data przed noszeniem pewnych części ekwipunku, gdy jest to fizycznie nieprawdopodobne lub technicznie problematyczne.\nDotyczy ras oraz części ekwipunku:\n- Imga nie mogą ubierać obuwia, samce Imga nie mogą ubierać hełmów."
+Settings_TamrielData_page01Main_group01Main_weatherChanges: "Nowe Efekty Pogodowe"
+Settings_TamrielData_page01Main_group01Main_weatherChanges_Description: "Dodaje nowe efekty pogodowe w niektórych regionach, jak np. burze piaskowe w Shipal-Shin czy tropikalne burze w okolicach Morza Abeceańskiego. Wprowadza także poprawki pogodowe w pozostałych regionach, jak np. popielne burze w częściach kontynentalnych Morrowind niemające źródła na Czerwonej Górze.\nWymaga ponownego uruchomienia gry."
 Settings_TamrielData_page01Main_group02Magic: "Magia"
 Settings_TamrielData_page01Main_group02Magic_miscSpells: "Nowe Różnorodne Zaklęcia"
 Settings_TamrielData_page01Main_group02Magic_miscSpells_Description: "Dodaje nowe zaklęcia niepasujące do żadnej z pozostałych kategorii.\nWymaga ponownego wczytania gry."

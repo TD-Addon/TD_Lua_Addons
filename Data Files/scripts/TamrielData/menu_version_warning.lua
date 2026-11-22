@@ -30,6 +30,7 @@ end
 xpcall(
     function()
         require('MWSE.mods.TamrielData.magicdata')
+        require('MWSE.mods.TamrielData.weatherdata')
     end,
     function()
         table.insert(popups, menu_popup.popup(

@@ -2,6 +2,8 @@ Settings_TamrielData_page01Main_Description: "Configuration de l'addon Lua de Re
 Settings_TamrielData_page01Main_group01Main: "Paramètres principaux"
 Settings_TamrielData_page01Main_group01Main_restrictEquipment: "Restriction d'équipement pour les nouvelles races"
 Settings_TamrielData_page01Main_group01Main_restrictEquipment_Description: "Empêche les nouvelles races du mod de porter certains types d'équipement lorsque cela serait physiquement impossible ou poserait problème techniquement.\nRaces et équipement affectés :\n- Empêche les Imgas mâles d'équiper des casques et tous les Imgas d'équiper des bottes ou chaussures."
+Settings_TamrielData_page01Main_group01Main_weatherChanges: "Nouvelles météos"
+Settings_TamrielData_page01Main_group01Main_weatherChanges_Description: "Implémente de nouvelles météos dans certaines régions, comme des tempêtes de sable dans la région de Shipal-Shin, et des tempête tropicales dans la mer d'Abecéanne. De plus, cette option procède à des ajustements mineurs de la météo dans d'autres régions, comme le fait que les tempêtes de cendres sur le continent de Morrowind ne proviennent plus systématiquement du mont Ecarlate.\nRequiert un redémarrage."
 Settings_TamrielData_page01Main_group02Magic: "Magie"
 Settings_TamrielData_page01Main_group02Magic_miscSpells: "Ajout de nouveaux sorts divers"
 Settings_TamrielData_page01Main_group02Magic_miscSpells_Description: "Ajoute de nouveaux sorts qui ne rentrent pas dans les catégories habituelles.\nRequiert un redémarrage."

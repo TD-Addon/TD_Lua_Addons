@@ -36,6 +36,12 @@ features["interventionSpells"] = {
     settingsEnabledByDefault = true,
     settingsKey = "Settings_TamrielData_page01Main_group02Magic_interventionSpells"
 }
+features["weatherChanges"] = {
+    requiredLuaApi = 166,
+    settingsPlayerSectionStorageId = "Settings_TamrielData_page01Main_group01Main",
+    settingsEnabledByDefault = true,
+    settingsKey = "Settings_TamrielData_page01Main_group01Main_weatherChanges"
+}
 features["debugLogging"] = {
     requiredLuaApi = 44,
     settingsPlayerSectionStorageId = "Settings_TamrielData_page01Main_group99Misc",

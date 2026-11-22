@@ -2,11 +2,19 @@ local core = require('openmw.core')
 local self = require('openmw.self')
 local util = require('openmw.util')
 local weatherData = require('MWSE.mods.TamrielData.weatherdata')
+local version_check = require('scripts.TamrielData.utils.version_check')
 
---TODO proper version check
-if core.API_REVISION < 166 then
+if not version_check.isFeatureSupported("weatherChanges") then
     return
 end
+
+-- state nil: disabled, do not apply weather stuff in this gamesession
+-- state 1: enabled, but cell was not changed recently
+-- state 2: enabled and player has just changed a cell
+local state = nil
+
+local lastCell
+local outside
 
 local openmw_region_overrides = {
     ["othreleth woods region"] = function(gridX, gridY)
@@ -48,7 +56,6 @@ end
 
 local function setWeatherProbabilityForRegion(region, weatherName, chance)
     if not region or not chance or not weatherName then return end
-    --TODO Empty{} error?
     region:setProbability(rn(weatherName), chance)
 end
 
@@ -75,9 +82,6 @@ local function setRegionCustomWeatherProbabilities()
     end
 end
 
-local lastCell
-local outside
-
 local function updateStormDirection(extCell, weather)
     if not weather or not extCell or not extCell.region or not weatherData.region_storm_origins[weather.recordId] then return end
     local stormOrigin = weatherData.region_storm_origins[weather.recordId](extCell.region, extCell.gridX, extCell.gridY)
@@ -89,22 +93,34 @@ local function updateStormDirection(extCell, weather)
 end
 
 local function updateCustomWeatherProbabilities(extCell)
-    if not extCell or not extCell.region or not openmw_region_overrides[extCell.region] then return end
-    --or lastCell == extCell.id ? TODO
+    if not (state == 2 and extCell and extCell.region and openmw_region_overrides[extCell.region]) then return end
     local chanceOverrides = openmw_region_overrides[extCell.region](extCell.gridX, extCell.gridY)
     overrideRegionWeatherProbabilitiesWithGivenUpdates(chanceOverrides, extCell.region)
+end
+
+local function initializePlayerSideWeather()
+    if version_check.isFeatureEnabled('weatherChanges')
+    and #core.weather.records > 10 then -- 10: number of vanilla weather types. If it's 10, the weathers weren't loaded properly
+        state = 1
+        setRegionCustomWeatherProbabilities()
+    end
 end
 
 return {
     engineHandlers = {
         onInit = function(initData)
-            setRegionCustomWeatherProbabilities()
+            initializePlayerSideWeather()
+        end,
+        onLoad = function(loadedData)
+            initializePlayerSideWeather()
         end,
         onUpdate = function(dt)
+            if not state then return end
             local cell = self.cell
             if lastCell ~= cell.id then
                 lastCell = cell.id
                 outside = cell.isExterior or cell:hasTag('QuasiExterior')
+                state = 2
             elseif dt == 0 then
                 return
             end
@@ -113,6 +129,7 @@ return {
                 updateStormDirection(cell, core.weather.getNext(cell))
                 updateCustomWeatherProbabilities(cell)
             end
+            state = 1
         end
     }
 }

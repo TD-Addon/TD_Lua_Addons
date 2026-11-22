@@ -1,10 +1,10 @@
 local content = require('openmw.content')
 local core = require('openmw.core')
 local util = require('openmw.util')
-local weatherData = require('MWSE.mods.TamrielData.weatherdata') --todo filecheck
+local weatherData = require('MWSE.mods.TamrielData.weatherdata')
 local version_check = require('scripts.TamrielData.utils.version_check')
 
-if core.API_REVISION < 166 then
+if not version_check.isFeatureSupported("weatherChanges") then
     return
 end
 
@@ -56,7 +56,7 @@ end
 
 local function createShipalSandstorm()
     local newWeatherRecord = makeCustomWeatherRecordFromSharedEngineData('ashstorm', weatherData.shipalSandstorm)
-    newWeatherRecord.cloudTexture = "textures/Tx_Sky_Rainy.tga" --TODO sky texture
+    newWeatherRecord.cloudTexture = "textures/tx_sky_ashstorm.tga"
     newWeatherRecord.particleEffect = "meshes/td/td_sh_sand_cloud.nif"
     return newWeatherRecord
 end
@@ -70,9 +70,9 @@ end
 return {
     engineHandlers = {
         onContentFilesLoaded = function()
-            -- if version_check.isFeatureEnabled('weatherChanges') then -- TODO feature check
+            if version_check.isFeatureEnabled('weatherChanges') then
                 addWeathers()
-            -- end
+            end
         end
     }
 }

@@ -155,7 +155,22 @@ local function adjustWeatherChancesForNoSnowReplacementSupport(chanceData)
 end
 
 local function changeRegionWeatherChances()
-    local region = core.regions.records[string.lower(self.cell.region)]
+    local region = core.regions.records["shipal-shin region"]
+    if region then
+        region:setProbability("ashstorm", 0)
+        region:setProbability("blight", 0)
+        region:setProbability("blizzard", 0)
+        region:setProbability("clear", 0)
+        region:setProbability("cloudy", 0)
+        region:setProbability("foggy", 0)
+        region:setProbability("overcast", 0)
+        region:setProbability("rain", 0)
+        region:setProbability("snow", 0)
+        region:setProbability("thunderstorm", 0)
+        region:setProbability("tropicalstorm", 0)
+        region:setProbability("shipalsandstorm", 100)
+    end
+    region = core.regions.records["armun ashlands region"]
     if region then
         region:setProbability("ashstorm", 100)
         region:setProbability("blight", 0)
@@ -170,6 +185,21 @@ local function changeRegionWeatherChances()
         region:setProbability("tropicalstorm", 0)
         region:setProbability("shipalsandstorm", 0)
     end
+    region = core.regions.records["gold coast region"]
+    if region then
+        region:setProbability("ashstorm", 0)
+        region:setProbability("blight", 0)
+        region:setProbability("blizzard", 0)
+        region:setProbability("clear", 0)
+        region:setProbability("cloudy", 0)
+        region:setProbability("foggy", 0)
+        region:setProbability("overcast", 0)
+        region:setProbability("rain", 0)
+        region:setProbability("snow", 0)
+        region:setProbability("thunderstorm", 0)
+        region:setProbability("tropicalstorm", 100)
+        region:setProbability("shipalsandstorm", 0)
+    end
 end
 
 local function restoreDefaultWeatherChances()
@@ -179,6 +209,18 @@ local function restoreDefaultWeatherChances()
         if region then
             region:resetProbability()
         end
+    end
+    local region = core.regions.records["armun ashlands region"]
+    if region then
+        region:resetProbability()
+    end
+    region = core.regions.records["shipal-shin region"]
+    if region then
+        region:resetProbability()
+    end
+    region = core.regions.records["gilded hills region"]
+    if region then
+        region:resetProbability()
     end
 end
 
@@ -205,6 +247,9 @@ end
 return {
     engineHandlers = {
         onUpdate = function()
+            if not(self.cell.isExterior or self.cell:hasTag('QuasiExterior')) then
+                return
+            end
             updateDebugDataToDisplay()
             updateDebugWindow()
         end,

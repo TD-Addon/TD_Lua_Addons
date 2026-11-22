@@ -2,6 +2,8 @@ Settings_TamrielData_page01Main_Description: "Tamriel Data OpenMW Lua addon conf
 Settings_TamrielData_page01Main_group01Main: "Main"
 Settings_TamrielData_page01Main_group01Main_restrictEquipment: "Restrict Equipment for Tamriel Data Races"
 Settings_TamrielData_page01Main_group01Main_restrictEquipment_Description: "Prevents races added by Tamriel Data from wearing certain kinds of equipment when doing so would be physically implausible or technically problematic.\nAffected races and equipment:\n- Stops male Imga from equipping helmets and all Imga from equipping footwear."
+Settings_TamrielData_page01Main_group01Main_weatherChanges: "New Weathers"
+Settings_TamrielData_page01Main_group01Main_weatherChanges_Description: "Adds new weathers to some regions, such as sandstorms in Shipal-Shin, and tropical storms in and around the Abecean Sea. Also makes minor adjustments to the weather in other regions, such as ashstorms in parts of Morrowind's mainland not originating from Red Mountain.\nRequires restart."
 Settings_TamrielData_page01Main_group02Magic: "Magic"
 Settings_TamrielData_page01Main_group02Magic_miscSpells: "Add New Miscellaneous Spells"
 Settings_TamrielData_page01Main_group02Magic_miscSpells_Description: "Adds new spells that do not fit into usual categories.\nRequires restart."
