@@ -49,7 +49,7 @@ end
 
 local function createTropicalStorm()
     local newWeatherRecord = makeCustomWeatherRecordFromSharedEngineData('ashstorm', weatherData.tropicalStorm)
-    newWeatherRecord.cloudTexture = "textures/Tx_Sky_Rainy.tga" --mwse has a ashstorm sky texture, yet doesn't seem to use it.
+    newWeatherRecord.cloudTexture = "textures/Tx_Sky_Rainy.tga"
     newWeatherRecord.particleEffect = "meshes/td/td_tropical_cloud.nif"
     return newWeatherRecord
 end

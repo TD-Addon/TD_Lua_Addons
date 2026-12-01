@@ -151,61 +151,47 @@ local othrelethSporefallSound = ""
 local othrelethSporefall = { fog = othrelethSporefallFog, fogMGE = othrelethSporefallFogMGE, wind = othrelethSporefallWind, windMGE = othrelethSporefallWindMGE,
 								colors = othrelethSporefallColors, sky = othrelethSporefallSky, particles = othrelethSporefallParticles, sound = othrelethSporefallSound }
 
-local shipalSandstormWindMGE = 0.4
-local shipalSandstormColors = {
-	ambientSunriseColor = tes3vector3.new(weatherData.shipalSandstorm.ambientSunriseColor.r, weatherData.shipalSandstorm.ambientSunriseColor.g, weatherData.shipalSandstorm.ambientSunriseColor.b),
-	ambientDayColor = tes3vector3.new(weatherData.shipalSandstorm.ambientDayColor.r, weatherData.shipalSandstorm.ambientDayColor.g, weatherData.shipalSandstorm.ambientDayColor.b),
-	ambientSunsetColor = tes3vector3.new(weatherData.shipalSandstorm.ambientSunsetColor.r, weatherData.shipalSandstorm.ambientSunsetColor.g, weatherData.shipalSandstorm.ambientSunsetColor.b),
-	ambientNightColor = tes3vector3.new(weatherData.shipalSandstorm.ambientNightColor.r, weatherData.shipalSandstorm.ambientNightColor.g, weatherData.shipalSandstorm.ambientNightColor.b),
+local function makeCustomWeatherRecordFromSharedEngineData(sourceWeatherData)
+	local result = {
+		fog = sourceWeatherData.fog,
+		fogMGE = sourceWeatherData.distantFog,
+		wind = sourceWeatherData.wind,
+		colors = {
+			ambientSunriseColor = tes3vector3.new(sourceWeatherData.ambientSunriseColor.r, sourceWeatherData.ambientSunriseColor.g, sourceWeatherData.ambientSunriseColor.b),
+			ambientDayColor = tes3vector3.new(sourceWeatherData.ambientDayColor.r, sourceWeatherData.ambientDayColor.g, sourceWeatherData.ambientDayColor.b),
+			ambientSunsetColor = tes3vector3.new(sourceWeatherData.ambientSunsetColor.r, sourceWeatherData.ambientSunsetColor.g, sourceWeatherData.ambientSunsetColor.b),
+			ambientNightColor = tes3vector3.new(sourceWeatherData.ambientNightColor.r, sourceWeatherData.ambientNightColor.g, sourceWeatherData.ambientNightColor.b),
 
-	skySunriseColor = tes3vector3.new(weatherData.shipalSandstorm.skySunriseColor.r, weatherData.shipalSandstorm.skySunriseColor.g, weatherData.shipalSandstorm.skySunriseColor.b),
-	skyDayColor = tes3vector3.new(weatherData.shipalSandstorm.skyDayColor.r, weatherData.shipalSandstorm.skyDayColor.g, weatherData.shipalSandstorm.skyDayColor.b),
-	skySunsetColor = tes3vector3.new(weatherData.shipalSandstorm.skySunsetColor.r, weatherData.shipalSandstorm.skySunsetColor.g, weatherData.shipalSandstorm.skySunsetColor.b),
-	skyNightColor = tes3vector3.new(weatherData.shipalSandstorm.skyNightColor.r, weatherData.shipalSandstorm.skyNightColor.g, weatherData.shipalSandstorm.skyNightColor.b),
+			skySunriseColor = tes3vector3.new(sourceWeatherData.skySunriseColor.r, sourceWeatherData.skySunriseColor.g, sourceWeatherData.skySunriseColor.b),
+			skyDayColor = tes3vector3.new(sourceWeatherData.skyDayColor.r, sourceWeatherData.skyDayColor.g, sourceWeatherData.skyDayColor.b),
+			skySunsetColor = tes3vector3.new(sourceWeatherData.skySunsetColor.r, sourceWeatherData.skySunsetColor.g, sourceWeatherData.skySunsetColor.b),
+			skyNightColor = tes3vector3.new(sourceWeatherData.skyNightColor.r, sourceWeatherData.skyNightColor.g, sourceWeatherData.skyNightColor.b),
 
-	fogSunriseColor = tes3vector3.new(weatherData.shipalSandstorm.fogSunriseColor.r, weatherData.shipalSandstorm.fogSunriseColor.g, weatherData.shipalSandstorm.fogSunriseColor.b),
-	fogDayColor = tes3vector3.new(weatherData.shipalSandstorm.fogDayColor.r, weatherData.shipalSandstorm.fogDayColor.g, weatherData.shipalSandstorm.fogDayColor.b),
-	fogSunsetColor = tes3vector3.new(weatherData.shipalSandstorm.fogSunsetColor.r, weatherData.shipalSandstorm.fogSunsetColor.g, weatherData.shipalSandstorm.fogSunsetColor.b),
-	fogNightColor = tes3vector3.new(weatherData.shipalSandstorm.fogNightColor.r, weatherData.shipalSandstorm.fogNightColor.g, weatherData.shipalSandstorm.fogNightColor.b),
+			fogSunriseColor = tes3vector3.new(sourceWeatherData.fogSunriseColor.r, sourceWeatherData.fogSunriseColor.g, sourceWeatherData.fogSunriseColor.b),
+			fogDayColor = tes3vector3.new(sourceWeatherData.fogDayColor.r, sourceWeatherData.fogDayColor.g, sourceWeatherData.fogDayColor.b),
+			fogSunsetColor = tes3vector3.new(sourceWeatherData.fogSunsetColor.r, sourceWeatherData.fogSunsetColor.g, sourceWeatherData.fogSunsetColor.b),
+			fogNightColor = tes3vector3.new(sourceWeatherData.fogNightColor.r, sourceWeatherData.fogNightColor.g, sourceWeatherData.fogNightColor.b),
 
-	sunSunriseColor = tes3vector3.new(weatherData.shipalSandstorm.sunSunriseColor.r, weatherData.shipalSandstorm.sunSunriseColor.g, weatherData.shipalSandstorm.sunSunriseColor.b),
-	sunDayColor = tes3vector3.new(weatherData.shipalSandstorm.sunDayColor.r, weatherData.shipalSandstorm.sunDayColor.g, weatherData.shipalSandstorm.sunDayColor.b),
-	sunSunsetColor = tes3vector3.new(weatherData.shipalSandstorm.sunSunsetColor.r, weatherData.shipalSandstorm.sunSunsetColor.g, weatherData.shipalSandstorm.sunSunsetColor.b),
-	sunNightColor = tes3vector3.new(weatherData.shipalSandstorm.sunNightColor.r, weatherData.shipalSandstorm.sunNightColor.g, weatherData.shipalSandstorm.sunNightColor.b),
+			sunSunriseColor = tes3vector3.new(sourceWeatherData.sunSunriseColor.r, sourceWeatherData.sunSunriseColor.g, sourceWeatherData.sunSunriseColor.b),
+			sunDayColor = tes3vector3.new(sourceWeatherData.sunDayColor.r, sourceWeatherData.sunDayColor.g, sourceWeatherData.sunDayColor.b),
+			sunSunsetColor = tes3vector3.new(sourceWeatherData.sunSunsetColor.r, sourceWeatherData.sunSunsetColor.g, sourceWeatherData.sunSunsetColor.b),
+			sunNightColor = tes3vector3.new(sourceWeatherData.sunNightColor.r, sourceWeatherData.sunNightColor.g, sourceWeatherData.sunNightColor.b),
 
-	sundiscSunsetColor = tes3vector3.new(weatherData.shipalSandstorm.sundiscSunsetColor.r, weatherData.shipalSandstorm.sundiscSunsetColor.g, weatherData.shipalSandstorm.sundiscSunsetColor.b),
-}
-local shipalSandstormClouds = { stormRootIndex = 1, mesh = "td\\td_sh_sand_cloud.nif" }
-local shipalSandstorm = { fog = weatherData.shipalSandstorm.fog, fogMGE = weatherData.shipalSandstorm.distantFog, wind = weatherData.shipalSandstorm.wind, windMGE = shipalSandstormWindMGE,
-						colors = shipalSandstormColors, sky = weatherData.shipalSandstorm.sky, clouds = shipalSandstormClouds, sound = weatherData.shipalSandstorm.sound }
+			sundiscSunsetColor = tes3vector3.new(sourceWeatherData.sundiscSunsetColor.r, sourceWeatherData.sundiscSunsetColor.g, sourceWeatherData.sundiscSunsetColor.b),
+		},
+		sky = sourceWeatherData.sky,
+		sound = sourceWeatherData.sound
+	}
+	return result
+end
 
-local tropicalStormWindMGE = 0.6
-local tropicalStormColors = {
-	ambientSunriseColor = tes3vector3.new(weatherData.tropicalStorm.ambientSunriseColor.r, weatherData.tropicalStorm.ambientSunriseColor.g, weatherData.tropicalStorm.ambientSunriseColor.b),
-	ambientDayColor = tes3vector3.new(weatherData.tropicalStorm.ambientDayColor.r, weatherData.tropicalStorm.ambientDayColor.g, weatherData.tropicalStorm.ambientDayColor.b),
-	ambientSunsetColor = tes3vector3.new(weatherData.tropicalStorm.ambientSunsetColor.r, weatherData.tropicalStorm.ambientSunsetColor.g, weatherData.tropicalStorm.ambientSunsetColor.b),
-	ambientNightColor = tes3vector3.new(weatherData.tropicalStorm.ambientNightColor.r, weatherData.tropicalStorm.ambientNightColor.g, weatherData.tropicalStorm.ambientNightColor.b),
+local shipalSandstorm = makeCustomWeatherRecordFromSharedEngineData(weatherData.shipalSandstorm)
+shipalSandstorm.windMGE = 0.4
+shipalSandstorm.clouds = { stormRootIndex = 1, mesh = "td\\td_sh_sand_cloud.nif" }
 
-	skySunriseColor = tes3vector3.new(weatherData.tropicalStorm.skySunriseColor.r, weatherData.tropicalStorm.skySunriseColor.g, weatherData.tropicalStorm.skySunriseColor.b),
-	skyDayColor = tes3vector3.new(weatherData.tropicalStorm.skyDayColor.r, weatherData.tropicalStorm.skyDayColor.g, weatherData.tropicalStorm.skyDayColor.b),
-	skySunsetColor = tes3vector3.new(weatherData.tropicalStorm.skySunsetColor.r, weatherData.tropicalStorm.skySunsetColor.g, weatherData.tropicalStorm.skySunsetColor.b),
-	skyNightColor = tes3vector3.new(weatherData.tropicalStorm.skyNightColor.r, weatherData.tropicalStorm.skyNightColor.g, weatherData.tropicalStorm.skyNightColor.b),
-
-	fogSunriseColor = tes3vector3.new(weatherData.tropicalStorm.fogSunriseColor.r, weatherData.tropicalStorm.fogSunriseColor.g, weatherData.tropicalStorm.fogSunriseColor.b),
-	fogDayColor = tes3vector3.new(weatherData.tropicalStorm.fogDayColor.r, weatherData.tropicalStorm.fogDayColor.g, weatherData.tropicalStorm.fogDayColor.b),
-	fogSunsetColor = tes3vector3.new(weatherData.tropicalStorm.fogSunsetColor.r, weatherData.tropicalStorm.fogSunsetColor.g, weatherData.tropicalStorm.fogSunsetColor.b),
-	fogNightColor = tes3vector3.new(weatherData.tropicalStorm.fogNightColor.r, weatherData.tropicalStorm.fogNightColor.g, weatherData.tropicalStorm.fogNightColor.b),
-
-	sunSunriseColor = tes3vector3.new(weatherData.tropicalStorm.sunSunriseColor.r, weatherData.tropicalStorm.sunSunriseColor.g, weatherData.tropicalStorm.sunSunriseColor.b),
-	sunDayColor = tes3vector3.new(weatherData.tropicalStorm.sunDayColor.r, weatherData.tropicalStorm.sunDayColor.g, weatherData.tropicalStorm.sunDayColor.b),
-	sunSunsetColor = tes3vector3.new(weatherData.tropicalStorm.sunSunsetColor.r, weatherData.tropicalStorm.sunSunsetColor.g, weatherData.tropicalStorm.sunSunsetColor.b),
-	sunNightColor = tes3vector3.new(weatherData.tropicalStorm.sunNightColor.r, weatherData.tropicalStorm.sunNightColor.g, weatherData.tropicalStorm.sunNightColor.b),
-
-	sundiscSunsetColor = tes3vector3.new(weatherData.tropicalStorm.sundiscSunsetColor.r, weatherData.tropicalStorm.sundiscSunsetColor.g, weatherData.tropicalStorm.sundiscSunsetColor.b),
-}
-local tropicalStormStormClouds = { stormRootIndex = 1, mesh = "td\\td_tropical_cloud.nif" }
-local tropicalStorm = { fog = weatherData.tropicalStorm.fog, fogMGE = weatherData.tropicalStorm.distantFog, wind = weatherData.tropicalStorm.wind, windMGE = tropicalStormWindMGE,
-						colors = tropicalStormColors, sky = weatherData.tropicalStorm.sky, clouds = tropicalStormStormClouds, sound = weatherData.tropicalStorm.sound }
+local tropicalStorm = makeCustomWeatherRecordFromSharedEngineData(weatherData.tropicalStorm)
+tropicalStorm.windMGE = 0.6
+tropicalStorm.clouds = { stormRootIndex = 1, mesh = "td\\td_tropical_cloud.nif" }
 
 local rainParticles = { "Raindrop" }
 local snowParticles = { "Snowflake", "BM_Snow_01", "tr_weather_ow_spore" }
@@ -482,15 +468,15 @@ function this.manageWeathers(e)
 				end
 			end
 		elseif weather.name == "Ashstorm" or (nextWeather and nextWeather.name == "Ashstorm") then
-			if extCell.region.id == "Shipal-Shin Region" then
+			local shouldApplySandstorm = weatherData.region_storm_origins["shipalsandstorm"](extCell.region.id, extCell.gridX, extCell.gridY)
+			local shouldApplyTropicalStorm = weatherData.region_storm_origins["tropicalstorm"](extCell.region.id, extCell.gridX, extCell.gridY)
+			if shouldApplySandstorm then
 				if weather.name == "Ashstorm" then
 					this.changeWeather(weather, shipalSandstorm)
-				else
+				elseif (extCell.region.id ~= "Othreleth Woods Region" and extCell.region.id ~= "Thirr Valley Region") then	-- Another temporary solution for weather transitions
 					this.changeWeather(nextWeather, shipalSandstorm)
 				end
-			elseif (extCell.region.id == "Othreleth Woods Region" or extCell.region.id == "Thirr Valley Region") and extCell.gridY < -39 then	-- Another temporary solution for weather transitions
-				this.changeWeather(weather, shipalSandstorm)
-			elseif extCell.region.id == "Abecean Sea Region" or extCell.region.id == "Stirk Isle Region" or extCell.region.id == "Gold Coast Region" or extCell.region.id == "Gilded Hills Region" or extCell.region.id == "Dasek Marsh Region" or extCell.region.id == "Kvetchi Pass Region" or extCell.region.id == "Colovian Highlands Region" then
+			elseif shouldApplyTropicalStorm then
 				if weather.name == "Ashstorm" then
 					this.changeWeather(weather, tropicalStorm)
 				else

@@ -81,11 +81,11 @@ local region_storm_origins = {
 	["ashstorm"] = function(regionID, cellGridX, cellGridY)
 		local regionLow = regionID:lower()
 		if regionLow == "armun ashlands region"
-		or regionLow == "velothi mountains region" -- Should be changed to 'kragen moor region' in WBM
+		or regionLow == "kragen moor region"
 		or regionLow == "aanthirin region"
 		or regionLow == "roth roryn region"
 		or (regionLow == "othreleth woods region" and cellGridY <= -29 and cellGridY >= -38) then
-			return {-132386.328, -200454.234} -- Should eventually be set to the large volcano west of Armun once it is made
+			return {-78276.226, -218536.562}
 		end
 		return nil
 	end,
