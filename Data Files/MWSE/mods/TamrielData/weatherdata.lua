@@ -77,6 +77,31 @@ local sandstorm = {
 	sundiscSunsetColor = { r = 0.50196081399918, g = 0.50196081399918, b = 0.50196081399918 },
 }
 
+local sporefall = {
+    fog = { landFogDayDepth = 1.1, landFogNightDepth = 1.3 },
+    distantFog = { distance = .16, offset = 10 },
+    sky = { cloudsMaxPercent = 1, cloudsSpeed = 1, cloudTexture = "Textures\\tx_sky_foggy.tga" },
+    wind = 0.4, -- Higher than MGE's wind so that it can blow the spores around without making grass look like a thunderstorm is present
+    sound = "",
+	ambientSunriseColor = { r = 0.27294388413429, g = 0.20933870971203, b = 0.11750064045191 },
+	ambientDayColor = { r = 0.33694046735764, g = 0.30483055114746, b = 0.21058352291584 },
+	ambientSunsetColor = { r = 0.24061198532581, g = 0.19484589993954, b = 0.10204297304153 },
+	ambientNightColor = { r = 0.14370784163475, g = 0.1271006911993, b = 0.067252717912197 },
+	skySunriseColor = { r = 0.81255954504013, g = 0.62385624647141, b = 0.36805811524391 },
+	skyDayColor = { r = 0.65067648887634, g = 0.64906567335129, b = 0.35700508952141 },
+	skySunsetColor = { r = 0.72385734319687, g = 0.56822526454926, b = 0.3271227478981 },
+	skyNightColor = { r = 0.10392910987139, g = 0.086770243942738, b = 0.03624227270484 },
+	fogSunriseColor = { r = 0.75838434696198, g = 0.63241970539093, b = 0.31937465071678 },
+	fogDayColor = { r = 0.74217289686203, g = 0.64066410064697, b = 0.32276219129562 },
+	fogSunsetColor = { r = 0.64377784729004, g = 0.4962210059166, b = 0.22626619040966 },
+	fogNightColor = { r = 0.11429940909147, g = 0.088800229132175, b = 0.032750491052866 },
+	sunSunriseColor = { r = 0.69411766529083, g = 0.63529413938522, b = 0.53725492954254 },
+	sunDayColor = { r = 0.4966846704483, g = 0.51434928178787, b = 0.42396208643913 },
+	sunSunsetColor = { r = 0.56242853403091, g = 0.50337612628937, b = 0.42783063650131 },
+	sunNightColor = { r = 0.14676041901112, g = 0.17843659222126, b = 0.21117457747459 },
+	sundiscSunsetColor = { r = 0.87450987100601, g = 0.87450987100601, b = 0.87450987100601 },
+}
+
 local region_storm_origins = {
 	["ashstorm"] = function(regionID, cellGridX, cellGridY)
 		local regionLow = regionID:lower()
@@ -116,6 +141,7 @@ local region_storm_origins = {
 return {
     tropicalStorm = tropicalStorm,
     sandstorm = sandstorm,
+    sporefall = sporefall,
 	region_storm_origins = region_storm_origins,
 	region_weather_chances = region_weather_chances,
 }

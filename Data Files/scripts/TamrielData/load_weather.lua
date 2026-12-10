@@ -54,17 +54,26 @@ local function createTropicalStorm()
     return newWeatherRecord
 end
 
-local function createShipalSandstorm()
+local function createSandstorm()
     local newWeatherRecord = makeCustomWeatherRecordFromSharedEngineData('ashstorm', weatherData.sandstorm)
     newWeatherRecord.cloudTexture = "textures/tx_sky_ashstorm.tga"
     newWeatherRecord.particleEffect = "meshes/td/td_sh_sand_cloud.nif"
     return newWeatherRecord
 end
 
+local function createSporefall()
+    local newWeatherRecord = makeCustomWeatherRecordFromSharedEngineData('snow', weatherData.sporefall)
+    newWeatherRecord.cloudTexture = "textures/tx_sky_foggy.tga"
+    newWeatherRecord.particleEffect = "meshes/td/td_weather_ow_spores.nif"
+    newWeatherRecord.canUseTorches = true
+    return newWeatherRecord
+end
+
 local function addWeathers()
     local weathers = content.magicEffects.weathers
     content.weathers.records.tropicalStorm = createTropicalStorm()
-    content.weathers.records.sandstorm = createShipalSandstorm()
+    content.weathers.records.sandstorm = createSandstorm()
+    content.weathers.records.sporefall = createSporefall()
 end
 
 return {

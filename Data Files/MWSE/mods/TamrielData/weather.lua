@@ -117,40 +117,6 @@ end
 local defaultStormOrigin = tes3vector2.new(25000, 70000)
 
 -- Custom Weather Settings
-local othrelethSporefallFog = { landFogDayDepth = 1.1, landFogNightDepth = 1.3 }
-local othrelethSporefallFogMGE = { distance = .16, offset = 10 }
-local othrelethSporefallWind = 0.4			-- Higher than MGE's wind so that it can blow the spores around without making grass look like a thunderstorm is present
-local othrelethSporefallWindMGE = 0.1
-local othrelethSporefallColors = {
-	ambientSunriseColor = tes3vector3.new(0.27294388413429, 0.20933870971203, 0.11750064045191),
-	ambientDayColor = tes3vector3.new(0.33694046735764, 0.30483055114746, 0.21058352291584),
-	ambientSunsetColor = tes3vector3.new(0.24061198532581, 0.19484589993954, 0.10204297304153),
-	ambientNightColor = tes3vector3.new(0.14370784163475, 0.1271006911993, 0.067252717912197),
-
-	skySunriseColor = tes3vector3.new(0.81255954504013, 0.62385624647141, 0.36805811524391),
-	skyDayColor = tes3vector3.new(0.65067648887634, 0.64906567335129, 0.35700508952141),
-	skySunsetColor = tes3vector3.new(0.72385734319687, 0.56822526454926, 0.3271227478981),
-	skyNightColor = tes3vector3.new(0.10392910987139, 0.086770243942738, 0.03624227270484),
-
-	fogSunriseColor = tes3vector3.new(0.75838434696198, 0.63241970539093, 0.31937465071678),
-	fogDayColor = tes3vector3.new(0.74217289686203, 0.64066410064697, 0.32276219129562),
-	fogSunsetColor = tes3vector3.new(0.64377784729004, 0.4962210059166, 0.22626619040966),
-	fogNightColor = tes3vector3.new(0.11429940909147, 0.088800229132175, 0.032750491052866),
-
-	sunSunriseColor = tes3vector3.new(0.69411766529083, 0.63529413938522, 0.53725492954254),
-	sunDayColor = tes3vector3.new(0.4966846704483, 0.51434928178787, 0.42396208643913),
-	sunSunsetColor = tes3vector3.new(0.56242853403091, 0.50337612628937, 0.42783063650131),
-	sunNightColor = tes3vector3.new(0.14676041901112, 0.17843659222126, 0.21117457747459),
-
-	sundiscSunsetColor = tes3vector3.new(0.87450987100601, 0.87450987100601, 0.87450987100601)
-}
-local othrelethSporefallSky = { cloudsMaxPercent = 1, cloudsSpeed = 1, cloudTexture = "Textures\\tx_sky_foggy.dds" }
-local othrelethSporefallParticles = { maxParticles = 1000, particleEntranceSpeed = 6, particleHeightMax = 700, particleHeightMin = 400, particleRadius = 3600,
-											newParticle = "td\\td_weather_ow_spore.nif", precipitationFallSpeed = -575, isSnow = true, snowFallSpeedScale = 0.075 }
-local othrelethSporefallSound = ""
-local othrelethSporefall = { fog = othrelethSporefallFog, fogMGE = othrelethSporefallFogMGE, wind = othrelethSporefallWind, windMGE = othrelethSporefallWindMGE,
-								colors = othrelethSporefallColors, sky = othrelethSporefallSky, particles = othrelethSporefallParticles, sound = othrelethSporefallSound }
-
 local function makeCustomWeatherRecordFromSharedEngineData(sourceWeatherData)
 	local result = {
 		fog = sourceWeatherData.fog,
@@ -184,6 +150,11 @@ local function makeCustomWeatherRecordFromSharedEngineData(sourceWeatherData)
 	}
 	return result
 end
+
+local othrelethSporefall = makeCustomWeatherRecordFromSharedEngineData(weatherData.sporefall)
+othrelethSporefall.windMGE = 0.1
+othrelethSporefall.particles = { maxParticles = 1000, particleEntranceSpeed = 6, particleHeightMax = 700, particleHeightMin = 400, particleRadius = 3600,
+											newParticle = "td\\td_weather_ow_spore.nif", precipitationFallSpeed = -575, isSnow = true, snowFallSpeedScale = 0.075 }
 
 local sandstorm = makeCustomWeatherRecordFromSharedEngineData(weatherData.sandstorm)
 sandstorm.windMGE = 0.4
