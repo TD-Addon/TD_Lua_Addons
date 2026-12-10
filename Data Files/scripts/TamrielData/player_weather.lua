@@ -19,17 +19,17 @@ local outside
 local openmw_region_overrides = {
     ["othreleth woods region"] = function(gridX, gridY)
         local result = {
-            ash = 5, shipalsandstorm = 0,
+            ash = 5, sandstorm = 0,
             cloudy = 35, snow = 0 -- workaround until the OpenMW implementation of snow changes to allow for sporefall
         }
         if gridY and gridY <= -39 then
             result.ash = 0
-            result.shipalsandstorm = 5
+            result.sandstorm = 5
         end
         return result
     end,
     ["shipal-shin region"] = function(gridX, gridY)
-        return { ash = 0, shipalsandstorm = 15 }
+        return { ash = 0, sandstorm = 15 }
     end,
     ["abecean sea region"] = function(gridX, gridY)
         return { ash = 0, tropicalstorm = 3 }

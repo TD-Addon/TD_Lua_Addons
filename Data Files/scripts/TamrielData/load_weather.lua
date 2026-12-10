@@ -55,7 +55,7 @@ local function createTropicalStorm()
 end
 
 local function createShipalSandstorm()
-    local newWeatherRecord = makeCustomWeatherRecordFromSharedEngineData('ashstorm', weatherData.shipalSandstorm)
+    local newWeatherRecord = makeCustomWeatherRecordFromSharedEngineData('ashstorm', weatherData.sandstorm)
     newWeatherRecord.cloudTexture = "textures/tx_sky_ashstorm.tga"
     newWeatherRecord.particleEffect = "meshes/td/td_sh_sand_cloud.nif"
     return newWeatherRecord
@@ -64,7 +64,7 @@ end
 local function addWeathers()
     local weathers = content.magicEffects.weathers
     content.weathers.records.tropicalStorm = createTropicalStorm()
-    content.weathers.records.shipalSandstorm = createShipalSandstorm()
+    content.weathers.records.sandstorm = createShipalSandstorm()
 end
 
 return {

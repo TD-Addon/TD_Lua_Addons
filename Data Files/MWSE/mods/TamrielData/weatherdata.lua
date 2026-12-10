@@ -52,7 +52,7 @@ local tropicalStorm = {
 	sundiscSunsetColor = { r = 0.50196081399918, g = 0.50196081399918, b = 0.50196081399918 },
 }
 
-local shipalSandstorm = {
+local sandstorm = {
     fog = { landFogDayDepth = 1.2, landFogNightDepth = 1.2 },
     distantFog = { distance = .14, offset = 85 },
     sky = { cloudsMaxPercent = 1, cloudsSpeed = 7, cloudTexture = "Textures\\tx_sky_ashstorm.tga" },
@@ -89,7 +89,7 @@ local region_storm_origins = {
 		end
 		return nil
 	end,
-	["shipalsandstorm"] = function(regionID, cellGridX, cellGridY)
+	["sandstorm"] = function(regionID, cellGridX, cellGridY)
 		local regionLow = regionID:lower()
 		if regionLow == "shipal-shin region"
 		or ((regionLow == "othreleth woods region" or regionLow == "thirr valley region") and cellGridY <= -39 and cellGridY >= -50) then
@@ -115,7 +115,7 @@ local region_storm_origins = {
 
 return {
     tropicalStorm = tropicalStorm,
-    shipalSandstorm = shipalSandstorm,
+    sandstorm = sandstorm,
 	region_storm_origins = region_storm_origins,
 	region_weather_chances = region_weather_chances,
 }

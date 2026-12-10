@@ -27,12 +27,14 @@ local function getNewWeatherData()
 
     local currentWeather = region.weather
     table.insert(result, "current weather:")
-    table.insert(result, "      " .. tostring(currentWeather.name) .. ", storm origin: " .. tostring(currentWeather.stormOrigin))
+    table.insert(result, "      " .. tostring(currentWeather.name))
+    table.insert(result, "          storm origin: " .. tostring(currentWeather.stormOrigin))
     local currentController = currentWeather.controller
     local nextWeather = currentController.nextWeather
     if nextWeather then
         table.insert(result, "next weather:")
-        table.insert(result, "      " .. tostring(nextWeather.name) .. ", storm origin: " .. tostring(nextWeather.stormOrigin))
+        table.insert(result, "      " .. tostring(nextWeather.name))
+        table.insert(result, "          storm origin: " .. tostring(nextWeather.stormOrigin))
     else
         table.insert(result, "next weather: nil")
     end

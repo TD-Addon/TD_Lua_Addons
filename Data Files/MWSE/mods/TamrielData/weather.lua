@@ -185,9 +185,9 @@ local function makeCustomWeatherRecordFromSharedEngineData(sourceWeatherData)
 	return result
 end
 
-local shipalSandstorm = makeCustomWeatherRecordFromSharedEngineData(weatherData.shipalSandstorm)
-shipalSandstorm.windMGE = 0.4
-shipalSandstorm.clouds = { stormRootIndex = 1, mesh = "td\\td_sh_sand_cloud.nif" }
+local sandstorm = makeCustomWeatherRecordFromSharedEngineData(weatherData.sandstorm)
+sandstorm.windMGE = 0.4
+sandstorm.clouds = { stormRootIndex = 1, mesh = "td\\td_sh_sand_cloud.nif" }
 
 local tropicalStorm = makeCustomWeatherRecordFromSharedEngineData(weatherData.tropicalStorm)
 tropicalStorm.windMGE = 0.6
@@ -468,13 +468,13 @@ function this.manageWeathers(e)
 				end
 			end
 		elseif weather.name == "Ashstorm" or (nextWeather and nextWeather.name == "Ashstorm") then
-			local shouldApplySandstorm = weatherData.region_storm_origins["shipalsandstorm"](extCell.region.id, extCell.gridX, extCell.gridY)
+			local shouldApplySandstorm = weatherData.region_storm_origins["sandstorm"](extCell.region.id, extCell.gridX, extCell.gridY)
 			local shouldApplyTropicalStorm = weatherData.region_storm_origins["tropicalstorm"](extCell.region.id, extCell.gridX, extCell.gridY)
 			if shouldApplySandstorm then
 				if weather.name == "Ashstorm" then
-					this.changeWeather(weather, shipalSandstorm)
+					this.changeWeather(weather, sandstorm)
 				elseif (extCell.region.id ~= "Othreleth Woods Region" and extCell.region.id ~= "Thirr Valley Region") then	-- Another temporary solution for weather transitions
-					this.changeWeather(nextWeather, shipalSandstorm)
+					this.changeWeather(nextWeather, sandstorm)
 				end
 			elseif shouldApplyTropicalStorm then
 				if weather.name == "Ashstorm" then
@@ -525,7 +525,7 @@ function this.changeStormOrigin(e)
 		local extCell = common.getExteriorCell(tes3.player.cell)
 		if extCell and extCell.region then
 			local stormOrigin = weatherData.region_storm_origins["ashstorm"](extCell.region.id, extCell.gridX, extCell.gridY)
-				or weatherData.region_storm_origins["shipalsandstorm"](extCell.region.id, extCell.gridX, extCell.gridY)
+				or weatherData.region_storm_origins["sandstorm"](extCell.region.id, extCell.gridX, extCell.gridY)
 				or weatherData.region_storm_origins["tropicalstorm"](extCell.region.id, extCell.gridX, extCell.gridY)
 			if stormOrigin then
 				weather.stormOrigin = tes3vector2.new(stormOrigin[1], stormOrigin[2])
