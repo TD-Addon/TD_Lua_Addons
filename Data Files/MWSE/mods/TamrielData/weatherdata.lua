@@ -2,8 +2,8 @@
 
 local region_weather_chances = {
     ["Othreleth Woods Region"] = {
-		clear = 25, cloudy = 25, foggy = 5, overcast = 10, rain = 15, -- Ash chance is set to 0 to prevent interference with sandstorms in SH
-		thunder = 5, ash = 0, blight = 0, snow = 15, blizzard = 0,
+		clear = 25, cloudy = 25, foggy = 5, overcast = 10, rain = 15,
+		thunder = 5, ash = 0, blight = 0, snow = 15, blizzard = 0, -- Ash chance is set to 0 to prevent interference with sandstorms in SH
 	},
     ["Shipal-Shin Region"] = {
 		clear = 50, cloudy = 15, foggy = 10, overcast = 5, rain = 3,
@@ -109,7 +109,7 @@ local region_storm_origins = {
 		or regionLow == "kragen moor region"
 		or regionLow == "aanthirin region"
 		or regionLow == "roth roryn region"
-		or (regionLow == "othreleth woods region" and cellGridY <= -29 and cellGridY >= -38) then
+		or (regionLow == "othreleth woods region" and (not cellGridY or (cellGridY <= -29 and cellGridY >= -38))) then
 			return {-78276.226, -218536.562}
 		end
 		return nil
@@ -117,9 +117,9 @@ local region_storm_origins = {
 	["sandstorm"] = function(regionID, cellGridX, cellGridY)
 		local regionLow = regionID:lower()
 		if regionLow == "shipal-shin region"
-		or ((regionLow == "othreleth woods region" or regionLow == "thirr valley region") and cellGridY <= -39 and cellGridY >= -50) then
-			-- perhaps these should actually be tied to a function that effectively plots a circle a curve?
-			return {-18932, -448768}
+		or ((regionLow == "othreleth woods region" or regionLow == "thirr valley region")
+			and (not cellGridY or (cellGridY <= -39 and cellGridY >= -50))) then
+			return {-18932, -448768} -- perhaps these should actually be tied to a function that effectively plots a circle a curve?
 		end
 		return nil
 	end,

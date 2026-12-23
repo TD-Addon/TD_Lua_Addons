@@ -84,7 +84,7 @@ end
 
 local function updateStormDirection(extCell, weather)
     if not weather or not extCell or not extCell.region or not weatherData.region_storm_origins[weather.recordId] then return end
-    local stormOrigin = weatherData.region_storm_origins[weather.recordId](extCell.region, extCell.gridX, extCell.gridY)
+    local stormOrigin = weatherData.region_storm_origins[weather.recordId](extCell.region)
     if stormOrigin then
         local playerPos = util.vector3(self.position.x, self.position.y, 0)
         weather.stormDirection = (playerPos - util.vector3(stormOrigin[1], stormOrigin[2], 0)):normalize()
