@@ -222,11 +222,11 @@ return {
                 persistentState.actors = actors
             end
         end,
-        onUpdate = function(dt)
+        onUpdate = core.getGMST('sTD_MagicEffectsAdded') and function(dt)
             for _, actor in pairs(activeActors) do
                 waitOrUpdate(actor, dt)
             end
-        end
+        end or nil
     },
     eventHandlers = {
         T_ActorInactive = function(actor)
