@@ -31,6 +31,11 @@ local kynesInterventionLocations = { -- temporarily hardcoded until OpenMW's !54
     { gridX = -103, gridY = 23, position = util.vector3(-842070, 193358.375, 12480), rotation = 1.570796251297 }, --Snowhawk Peak
     { gridX = -94, gridY = 4, position = util.vector3(-769409.5, 35038, 11191.21484375), rotation = -0.79999768733978 }, --Beorinhal
 }
+for _, v in pairs(magicData.kyne_intervention_regions) do
+    if v[1] then
+        v[1] = v[1]:lower()
+    end
+end
 
 local function triggerCrimeIfTrespassing(data)
     if not data.targetObject or not data.targetObject.owner or not types.Lockable.isLocked(data.targetObject) then
@@ -215,17 +220,12 @@ end
 local function isInterventionCell(cell, regions)
 	for _,v in pairs(regions) do
 		local regionID, xLeft, xRight, yBottom, yTop = unpack(v, 1, 5)
-			if (regionID == nil) or (cell.region and cell.region == string.lower(regionID)) then
-				if not xLeft then -- Checks whether cell boundaries are being used; if xLeft is nil, then all of the others should be too
-					return true
-				else
-					if (cell.gridX >= xLeft) and (cell.gridX <= xRight) and (cell.gridY >= yBottom) and (cell.gridY <= yTop) then
-						return true
-					else
-						return false
-					end
-				end
-			end
+        if cell.region == regionID then
+            if not xLeft then -- Checks whether cell boundaries are being used; if xLeft is nil, then all of the others should be too
+                return true
+            end
+            return (cell.gridX >= xLeft) and (cell.gridX <= xRight) and (cell.gridY >= yBottom) and (cell.gridY <= yTop)
+        end
 	end
 
 	return false
@@ -300,7 +300,7 @@ local function getInterventionMarkerClosestTo(startCell, hardcodedMarkers)
     }
 end
 
-local function applyIntervention(player, hardcodedMarkers, coveredRegions)
+local function applyIntervention(player, hardcodedMarkers, coveredRegions, coveredMessage)
     if not types.Player.isTeleportingEnabled(player) then
         player:sendEvent('ShowMessage', { message = core.getGMST("sTeleportDisabled") })
         return
@@ -331,7 +331,7 @@ local function applyIntervention(player, hardcodedMarkers, coveredRegions)
     end
 
     if not isInterventionCell(startCell, coveredRegions) then
-        player:sendEvent('ShowMessage', { message = l10n("Magic_rangeKyne") })
+        player:sendEvent('ShowMessage', { message = l10n(coveredMessage) })
         return
     end
 
@@ -342,6 +342,98 @@ local function applyIntervention(player, hardcodedMarkers, coveredRegions)
             foundMarker.position,
             { onGround = true, rotation = util.transform.rotateZ(foundMarker.rotation) }
         )
+    end
+end
+
+local function getClosestMarkerFromExteriorPosition(cell, markerId, coveredRegions)
+    if not isInterventionCell(cell, coveredRegions) then
+        return false
+    end
+    local markers = world.getObjectsByRecordId(markerId, cell.worldSpaceId)
+    local minGridSize = math.huge
+    local validMarkers = {}
+    for _, marker in pairs(markers) do
+        local deltaX = marker.cell.gridX - cell.gridX
+        local deltaY = marker.cell.gridY - cell.gridY
+        local gridSize = math.max(math.abs(deltaX), math.abs(deltaY)) * 2
+        if gridSize == 0 then
+            return marker
+        elseif gridSize <= minGridSize then
+            if gridSize < minGridSize then
+                validMarkers = {}
+                minGridSize = gridSize
+            end
+            table.insert(validMarkers, { marker, gridSize / 2 + deltaX, gridSize / 2 + deltaY })
+        end
+    end
+    local numMarkers = #validMarkers
+    if numMarkers == 0 then
+        return
+    elseif numMarkers == 1 then
+        return validMarkers[1][1]
+    end
+    local earliestDistance = math.huge
+    local closestMarker
+    for _, info in ipairs(validMarkers) do
+        local marker, column, row = unpack(info)
+        local distance = 0
+        if row == 0 then
+            distance = column
+        elseif column == minGridSize then
+            distance = minGridSize + row
+        elseif row == minGridSize then
+            distance = minGridSize * 3 - column
+        else
+            distance = minGridSize * 4 - row
+        end
+        if distance < earliestDistance then
+            closestMarker = marker
+            earliestDistance = distance
+        end
+    end
+    return closestMarker
+end
+
+local function getClosestMarker(caster, markerId, coveredRegions)
+    if caster.cell.isExterior then
+        return getClosestMarkerFromExteriorPosition(caster.cell, markerId, coveredRegions)
+    end
+    local checkedCells = {}
+    local nextCells = { [caster.cell.id] = caster.cell }
+    local Door = types.Door;
+    while next(nextCells) do
+        local currentCells = nextCells
+        nextCells = {}
+        for _, cell in pairs(currentCells) do
+            checkedCells[cell.id] = true
+            local _, marker = next(world.getObjectsByRecordId(markerId, cell.worldSpaceId))
+            if marker then
+                return marker
+            end
+            for _, door in pairs(cell:getAll(Door)) do
+                local destination = Door.destCell(door)
+                if destination then
+                    if destination.isExterior then
+                        return getClosestMarkerFromExteriorPosition(destination, markerId, coveredRegions)
+                    elseif not checkedCells[destination.id] and not currentCells[destination.id] then
+                        nextCells[destination.id] = destination
+                    end
+                end
+            end
+        end
+    end
+end
+
+local function teleportToMarker(caster, markerId, coveredRegions, coveredMessage)
+    if not types.Player.isTeleportingEnabled(caster) then
+        caster:sendEvent('ShowMessage', { message = core.getGMST('sTeleportDisabled') })
+        return
+    end
+    local marker = getClosestMarker(caster, markerId, coveredRegions)
+    if marker == false then
+        caster:sendEvent('ShowMessage', { message = l10n(coveredMessage) })
+    elseif marker then
+        caster:teleport(marker.cell, marker.position, { onGround = true, rotation = marker.rotation })
     end
 end
 
@@ -522,7 +614,11 @@ local onStart = {
     end,
     t_intervention_kyne = function(target, spell, effect, track)
         if types.Player.objectIsInstance(target) then
-            applyIntervention(target, kynesInterventionLocations, magicData.kyne_intervention_regions)
+            if core.API_REVISION < 152 then
+                applyIntervention(target, kynesInterventionLocations, magicData.kyne_intervention_regions, 'Magic_rangeKyne')
+            else
+                teleportToMarker(target, 'T_Aid_KyneInterventionMarker', magicData.kyne_intervention_regions, 'Magic_rangeKyne')
+            end
             track.ignore = false
         end
     end,
