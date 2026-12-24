@@ -266,7 +266,7 @@ return {
             replaceSpells(magicData.td_misc_spells)
             replaceSpells(magicData.td_intervention_spells)
             if next(implementedEffects) then
-                content.gameSettings.records['sTD_MagicEffectsAdded'] = true
+                content.gameSettings.records['T_GMST_MagicEffectsAdded'] = 1
             end
             replaceEnchantments(magicData.td_enchantments)
             editItems(magicData.td_enchanted_items)
