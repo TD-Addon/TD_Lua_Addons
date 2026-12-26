@@ -109,7 +109,8 @@ local region_storm_origins = {
 		or regionLow == "kragen moor region"
 		or regionLow == "aanthirin region"
 		or regionLow == "roth roryn region"
-		or (regionLow == "othreleth woods region" and (not cellGridY or (cellGridY <= -29 and cellGridY >= -38))) then
+		or ((regionLow == "othreleth woods region" or regionLow == "thirr valley region")
+		    and (not cellGridY or (cellGridY <= -29 and cellGridY >= -38))) then
 			return {-78276.226, -218536.562}
 		end
 		return nil
