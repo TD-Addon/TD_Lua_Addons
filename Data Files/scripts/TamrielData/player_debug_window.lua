@@ -42,6 +42,7 @@ local C = {
     whiteTexture = ui.texture { path = 'white' },
 }
 
+local windowEnabled = true
 local debugWindow = nil
 local textLinesToDisplay = {}
 
@@ -74,6 +75,14 @@ local function createDebugWindow()
 end
 
 local function updateDebugWindow()
+    if not windowEnabled  then
+        if debugWindow then
+            debugWindow:destroy()
+            debugWindow = nil
+        end
+        return
+    end
+
     if debugWindow == nil then
         debugWindow = createDebugWindow()
     end
@@ -134,113 +143,9 @@ local function updateDebugDataToDisplay()
     local nextWeather = core.weather.getNext(self.cell)
     table.insert(textLinesToDisplay, "next weather: " .. tostring(nextWeather) .. " stormDirection: " .. tostring(getStormDirectionRounded(nextWeather)))
     table.insert(textLinesToDisplay, "")
-    table.insert(textLinesToDisplay, "[M]:switch probabilities, [K]:switch ashstorm")
+    table.insert(textLinesToDisplay, "[Y]: toggle window")
 end
 
-
-
-local weatherProbabilitiesToggled = true
-
-
-local function adjustWeatherChancesForNoSnowReplacementSupport(chanceData)
-    --spread the probabilities of Snow weather among other non-zero chances until OpenMW supports snow modifications
-    while chanceData[10] > 0 do
-        for i = 2, #chanceData, 1 do
-            if chanceData[i] > 0 and chanceData[10] > 0 then
-                chanceData[10] = chanceData[10] - 1
-                chanceData[i] = chanceData[i] + 1
-            end
-        end
-    end
-end
-
-local function changeRegionWeatherChances()
-    local region = core.regions.records["shipal-shin region"]
-    if region then
-        region:setProbability("ashstorm", 0)
-        region:setProbability("blight", 0)
-        region:setProbability("blizzard", 0)
-        region:setProbability("clear", 0)
-        region:setProbability("cloudy", 0)
-        region:setProbability("foggy", 0)
-        region:setProbability("overcast", 0)
-        region:setProbability("rain", 0)
-        region:setProbability("snow", 0)
-        region:setProbability("thunderstorm", 0)
-        region:setProbability("tropicalstorm", 0)
-        region:setProbability("shipalsandstorm", 100)
-    end
-    region = core.regions.records["armun ashlands region"]
-    if region then
-        region:setProbability("ashstorm", 100)
-        region:setProbability("blight", 0)
-        region:setProbability("blizzard", 0)
-        region:setProbability("clear", 0)
-        region:setProbability("cloudy", 0)
-        region:setProbability("foggy", 0)
-        region:setProbability("overcast", 0)
-        region:setProbability("rain", 0)
-        region:setProbability("snow", 0)
-        region:setProbability("thunderstorm", 0)
-        region:setProbability("tropicalstorm", 0)
-        region:setProbability("shipalsandstorm", 0)
-    end
-    region = core.regions.records["gold coast region"]
-    if region then
-        region:setProbability("ashstorm", 0)
-        region:setProbability("blight", 0)
-        region:setProbability("blizzard", 0)
-        region:setProbability("clear", 0)
-        region:setProbability("cloudy", 0)
-        region:setProbability("foggy", 0)
-        region:setProbability("overcast", 0)
-        region:setProbability("rain", 0)
-        region:setProbability("snow", 0)
-        region:setProbability("thunderstorm", 0)
-        region:setProbability("tropicalstorm", 100)
-        region:setProbability("shipalsandstorm", 0)
-    end
-end
-
-local function restoreDefaultWeatherChances()
-	for v, _ in pairs(weatherData.region_weather_chances) do
-        local regionID = string.lower(v)
-        local region = core.regions.records[regionID]
-        if region then
-            region:resetProbability()
-        end
-    end
-    local region = core.regions.records["armun ashlands region"]
-    if region then
-        region:resetProbability()
-    end
-    region = core.regions.records["shipal-shin region"]
-    if region then
-        region:resetProbability()
-    end
-    region = core.regions.records["gilded hills region"]
-    if region then
-        region:resetProbability()
-    end
-end
-
-local function changeRegionWeatherProbabilities()
-    local currentRegionName = self.cell.region
-    local region = core.regions.records[currentRegionName]
-
-    weatherProbabilitiesToggled = not weatherProbabilitiesToggled
-    if weatherProbabilitiesToggled then
-        print("reset weather in", currentRegionName)
-        restoreDefaultWeatherChances()
-    else
-        print("set weather in", currentRegionName)
-        changeRegionWeatherChances()
-    end
-end
-
-local function testWeatherRecord()
-    core.weather.changeWeather(self.cell.region, core.weather.records['ashstorm'])
-end
 
 
 
@@ -254,10 +159,8 @@ return {
             updateDebugWindow()
         end,
         onKeyPress = function(key)
-            if key.code == input.KEY.M then
-                changeRegionWeatherProbabilities()
-            elseif key.code == input.KEY.K then
-                testWeatherRecord()
+            if key.code == input.KEY.Y then
+                windowEnabled = not windowEnabled
             end
         end
     }
