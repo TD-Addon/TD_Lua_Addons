@@ -139,10 +139,26 @@ local region_storm_origins = {
 	end
 }
 
+local weather_muted_sounds = {
+	["tropicalstorm"] = {
+		["T_SndCrea_SeagullScream1"] = true,
+        ["T_SndCrea_SeagullScream2"] = true,
+        ["T_SndCrea_SeagullFlap"] = true,
+        ["T_SndEnv_BirdsTropical_01"] = true,
+        ["T_SndEnv_BirdsTropical_02"] = true,
+        ["T_SndEnv_BirdsTropical_03"] = true,
+        ["T_SndEnv_BirdsTropical_04"] = true,
+        ["T_SndCrea_MastreeveScream"] = true,
+        ["T_SndCrea_PelicanMoan"] = true,
+        ["T_SndCrea_PelicanRoar"] = true,
+	}
+}
+
 return {
     tropicalStorm = tropicalStorm,
     sandstorm = sandstorm,
     sporefall = sporefall,
 	region_storm_origins = region_storm_origins,
 	region_weather_chances = region_weather_chances,
+	weather_muted_sounds = weather_muted_sounds,
 }

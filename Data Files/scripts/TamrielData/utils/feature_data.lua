@@ -38,9 +38,15 @@ features["interventionSpells"] = {
 }
 features["weatherChanges"] = {
     requiredLuaApi = 166,
-    settingsPlayerSectionStorageId = "Settings_TamrielData_page01Main_group01Main",
+    settingsPlayerSectionStorageId = "Settings_TamrielData_page01Main_group03Env",
     settingsEnabledByDefault = true,
-    settingsKey = "Settings_TamrielData_page01Main_group01Main_weatherChanges"
+    settingsKey = "Settings_TamrielData_page01Main_group03Env_weatherChanges"
+}
+features["weatherMutedSounds"] = {
+    requiredLuaApi = 166,
+    settingsPlayerSectionStorageId = "Settings_TamrielData_page01Main_group03Env",
+    settingsEnabledByDefault = true,
+    settingsKey = "Settings_TamrielData_page01Main_group03Env_weatherMutedSounds"
 }
 features["debugLogging"] = {
     requiredLuaApi = 44,

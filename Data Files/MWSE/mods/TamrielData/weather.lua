@@ -509,9 +509,9 @@ end
 
 ---@param e soundObjectPlayEventData
 function this.silenceCreatures(e)
-	if e.sound.id == "T_SndCrea_SeagullScream1" or e.sound.id == "T_SndCrea_SeagullScream2" or e.sound.id == "T_SndCrea_SeagullFlap" then	-- Could also account for T_SndCrea_MastreeveMoan, T_SndCrea_MastreeveRoar, T_SndCrea_MastreeveScream?
-		if tes3.getCurrentWeather().index == tes3.weather.ash then
-			return false	-- Seeing the birds fly in a tropical storm is bad enough, having to hear them as well is just insulting
+	if tes3.getCurrentWeather().index == tes3.weather.ash then
+		if weatherData.weather_muted_sounds["tropicalstorm"][e.sound.id] then
+			return false
 		end
 	end
 end

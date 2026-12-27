@@ -1,6 +1,7 @@
 local core = require('openmw.core')
 local self = require('openmw.self')
 local util = require('openmw.util')
+local ambient = require('openmw.ambient')
 local weatherData = require('MWSE.mods.TamrielData.weatherdata')
 local version_check = require('scripts.TamrielData.utils.version_check')
 
@@ -106,6 +107,18 @@ local function initializePlayerSideWeather()
     end
 end
 
+local function muteUnwantedSounds(weather)
+    if not version_check.isFeatureEnabled('weatherMutedSounds') then return end
+    local soundsForCurrentWeather = weatherData.weather_muted_sounds[weather.recordId]
+    if soundsForCurrentWeather then
+        for sound, _ in pairs(soundsForCurrentWeather) do
+            if ambient.isSoundPlaying(sound) then
+                ambient.stopSound(sound)
+            end
+        end
+    end
+end
+
 return {
     engineHandlers = {
         onInit = function(initData)
@@ -125,9 +138,11 @@ return {
                 return
             end
             if outside then
-                updateStormDirection(cell, core.weather.getCurrent(cell))
+                local currentWeather = core.weather.getCurrent(cell)
+                updateStormDirection(cell, currentWeather)
                 updateStormDirection(cell, core.weather.getNext(cell))
                 updateCustomWeatherProbabilities(cell)
+                muteUnwantedSounds(currentWeather)
             end
             state = 1
         end
