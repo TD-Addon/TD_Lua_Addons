@@ -2,6 +2,7 @@ local this = {}
 
 local common = require("TamrielData.common")
 local config = require("TamrielData.config")
+local weatherData = require("TamrielData.weatherdata")
 
 -- Default weather settings; set using findGMST instead?
 local defaultSnowFog = { landFogDayDepth = 1, landFogNightDepth = 1.2 }
@@ -116,143 +117,55 @@ end
 local defaultStormOrigin = tes3vector2.new(25000, 70000)
 
 -- Custom Weather Settings
-local othrelethSporefallFog = { landFogDayDepth = 1.1, landFogNightDepth = 1.3 }
-local othrelethSporefallFogMGE = { distance = .16, offset = 10 }
-local othrelethSporefallWind = 0.4			-- Higher than MGE's wind so that it can blow the spores around without making grass look like a thunderstorm is present
-local othrelethSporefallWindMGE = 0.1
-local othrelethSporefallColors = {
-	ambientSunriseColor = tes3vector3.new(0.27294388413429, 0.20933870971203, 0.11750064045191),
-	ambientDayColor = tes3vector3.new(0.33694046735764, 0.30483055114746, 0.21058352291584),
-	ambientSunsetColor = tes3vector3.new(0.24061198532581, 0.19484589993954, 0.10204297304153),
-	ambientNightColor = tes3vector3.new(0.14370784163475, 0.1271006911993, 0.067252717912197),
+local function makeCustomWeatherRecordFromSharedEngineData(sourceWeatherData)
+	local result = {
+		fog = sourceWeatherData.fog,
+		fogMGE = sourceWeatherData.distantFog,
+		wind = sourceWeatherData.wind,
+		colors = {
+			ambientSunriseColor = tes3vector3.new(sourceWeatherData.ambientSunriseColor.r, sourceWeatherData.ambientSunriseColor.g, sourceWeatherData.ambientSunriseColor.b),
+			ambientDayColor = tes3vector3.new(sourceWeatherData.ambientDayColor.r, sourceWeatherData.ambientDayColor.g, sourceWeatherData.ambientDayColor.b),
+			ambientSunsetColor = tes3vector3.new(sourceWeatherData.ambientSunsetColor.r, sourceWeatherData.ambientSunsetColor.g, sourceWeatherData.ambientSunsetColor.b),
+			ambientNightColor = tes3vector3.new(sourceWeatherData.ambientNightColor.r, sourceWeatherData.ambientNightColor.g, sourceWeatherData.ambientNightColor.b),
 
-	skySunriseColor = tes3vector3.new(0.81255954504013, 0.62385624647141, 0.36805811524391),
-	skyDayColor = tes3vector3.new(0.65067648887634, 0.64906567335129, 0.35700508952141),
-	skySunsetColor = tes3vector3.new(0.72385734319687, 0.56822526454926, 0.3271227478981),
-	skyNightColor = tes3vector3.new(0.10392910987139, 0.086770243942738, 0.03624227270484),
+			skySunriseColor = tes3vector3.new(sourceWeatherData.skySunriseColor.r, sourceWeatherData.skySunriseColor.g, sourceWeatherData.skySunriseColor.b),
+			skyDayColor = tes3vector3.new(sourceWeatherData.skyDayColor.r, sourceWeatherData.skyDayColor.g, sourceWeatherData.skyDayColor.b),
+			skySunsetColor = tes3vector3.new(sourceWeatherData.skySunsetColor.r, sourceWeatherData.skySunsetColor.g, sourceWeatherData.skySunsetColor.b),
+			skyNightColor = tes3vector3.new(sourceWeatherData.skyNightColor.r, sourceWeatherData.skyNightColor.g, sourceWeatherData.skyNightColor.b),
 
-	fogSunriseColor = tes3vector3.new(0.75838434696198, 0.63241970539093, 0.31937465071678),
-	fogDayColor = tes3vector3.new(0.74217289686203, 0.64066410064697, 0.32276219129562),
-	fogSunsetColor = tes3vector3.new(0.64377784729004, 0.4962210059166, 0.22626619040966),
-	fogNightColor = tes3vector3.new(0.11429940909147, 0.088800229132175, 0.032750491052866),
+			fogSunriseColor = tes3vector3.new(sourceWeatherData.fogSunriseColor.r, sourceWeatherData.fogSunriseColor.g, sourceWeatherData.fogSunriseColor.b),
+			fogDayColor = tes3vector3.new(sourceWeatherData.fogDayColor.r, sourceWeatherData.fogDayColor.g, sourceWeatherData.fogDayColor.b),
+			fogSunsetColor = tes3vector3.new(sourceWeatherData.fogSunsetColor.r, sourceWeatherData.fogSunsetColor.g, sourceWeatherData.fogSunsetColor.b),
+			fogNightColor = tes3vector3.new(sourceWeatherData.fogNightColor.r, sourceWeatherData.fogNightColor.g, sourceWeatherData.fogNightColor.b),
 
-	sunSunriseColor = tes3vector3.new(0.69411766529083, 0.63529413938522, 0.53725492954254),
-	sunDayColor = tes3vector3.new(0.4966846704483, 0.51434928178787, 0.42396208643913),
-	sunSunsetColor = tes3vector3.new(0.56242853403091, 0.50337612628937, 0.42783063650131),
-	sunNightColor = tes3vector3.new(0.14676041901112, 0.17843659222126, 0.21117457747459),
+			sunSunriseColor = tes3vector3.new(sourceWeatherData.sunSunriseColor.r, sourceWeatherData.sunSunriseColor.g, sourceWeatherData.sunSunriseColor.b),
+			sunDayColor = tes3vector3.new(sourceWeatherData.sunDayColor.r, sourceWeatherData.sunDayColor.g, sourceWeatherData.sunDayColor.b),
+			sunSunsetColor = tes3vector3.new(sourceWeatherData.sunSunsetColor.r, sourceWeatherData.sunSunsetColor.g, sourceWeatherData.sunSunsetColor.b),
+			sunNightColor = tes3vector3.new(sourceWeatherData.sunNightColor.r, sourceWeatherData.sunNightColor.g, sourceWeatherData.sunNightColor.b),
 
-	sundiscSunsetColor = tes3vector3.new(0.87450987100601, 0.87450987100601, 0.87450987100601)
-}
-local othrelethSporefallSky = { cloudsMaxPercent = 1, cloudsSpeed = 1, cloudTexture = "Textures\\tx_sky_foggy.dds" }
-local othrelethSporefallParticles = { maxParticles = 1000, particleEntranceSpeed = 6, particleHeightMax = 700, particleHeightMin = 400, particleRadius = 3600,
+			sundiscSunsetColor = tes3vector3.new(sourceWeatherData.sundiscSunsetColor.r, sourceWeatherData.sundiscSunsetColor.g, sourceWeatherData.sundiscSunsetColor.b),
+		},
+		sky = sourceWeatherData.sky,
+		sound = sourceWeatherData.sound
+	}
+	return result
+end
+
+local othrelethSporefall = makeCustomWeatherRecordFromSharedEngineData(weatherData.sporefall)
+othrelethSporefall.windMGE = 0.1
+othrelethSporefall.particles = { maxParticles = 1000, particleEntranceSpeed = 6, particleHeightMax = 700, particleHeightMin = 400, particleRadius = 3600,
 											newParticle = "td\\td_weather_ow_spore.nif", precipitationFallSpeed = -575, isSnow = true, snowFallSpeedScale = 0.075 }
-local othrelethSporefallSound = ""
-local othrelethSporefall = { fog = othrelethSporefallFog, fogMGE = othrelethSporefallFogMGE, wind = othrelethSporefallWind, windMGE = othrelethSporefallWindMGE,
-								colors = othrelethSporefallColors, sky = othrelethSporefallSky, particles = othrelethSporefallParticles, sound = othrelethSporefallSound }
 
-local shipalSandstormFog = { landFogDayDepth = 1.2, landFogNightDepth = 1.2 }
-local shipalSandstormFogMGE = { distance = .14, offset = 85 }
-local shipalSandstormWind = 0.8
-local shipalSandstormWindMGE = 0.4
-local shipalSandstormColors = {
-	ambientSunriseColor = tes3vector3.new(0.21530009806156, 0.14550277590752, 0.11051461100578),
-	ambientDayColor = tes3vector3.new(0.29153820872307, 0.19568987190723, 0.12980020046234),
-	ambientSunsetColor = tes3vector3.new(0.15863129496574, 0.13118956983089, 0.10972380638123),
-	ambientNightColor = tes3vector3.new(0.1754819303751, 0.14343112707138, 0.12481042742729),
+local sandstorm = makeCustomWeatherRecordFromSharedEngineData(weatherData.sandstorm)
+sandstorm.windMGE = 0.4
+sandstorm.clouds = { stormRootIndex = 1, mesh = "td\\td_sh_sand_cloud.nif" }
 
-	skySunriseColor = tes3vector3.new(0.37871468067169, 0.21166057884693, 0.14759901165962),
-	skyDayColor = tes3vector3.new(0.50329428911209, 0.24587486684322, 0.064963988959789),
-	skySunsetColor = tes3vector3.new(0.38184657692909, 0.22245298326015, 0.11584800481796),
-	skyNightColor = tes3vector3.new(0.10468325763941, 0.076288469135761, 0.056556653231382),
-
-	fogSunriseColor = tes3vector3.new(0.37871468067169, 0.21166057884693, 0.14759904146194),
-	fogDayColor = tes3vector3.new(0.47953671216965, 0.25145751237869, 0.098600476980209),
-	fogSunsetColor = tes3vector3.new(0.38184657692909, 0.22245298326015, 0.11584800481796),
-	fogNightColor = tes3vector3.new(0.10807107388973, 0.075333394110203, 0.051505777984858),
-
-	sunSunriseColor = tes3vector3.new(0.6495099067688, 0.31365808844566, 0.20876568555832),
-	sunDayColor = tes3vector3.new(0.83064413070679, 0.50800108909607, 0.33096680045128),
-	sunSunsetColor = tes3vector3.new(0.66355347633362, 0.34237751364708, 0.1470145881176),
-	sunNightColor = tes3vector3.new(0.25221019983292, 0.20912343263626, 0.18309138715267),
-
-	sundiscSunsetColor = tes3vector3.new(0.50196081399918, 0.50196081399918, 0.50196081399918)
-}
-local shipalSandstormSky = { cloudsMaxPercent = 1, cloudsSpeed = 7, cloudTexture = "Textures\\tx_sky_ashstorm.tga" }
-local shipalSandstormClouds = { stormRootIndex = 1, mesh = "td\\td_sh_sand_cloud.nif" }
-local shipalSandstormSound = "T_SndEnv_SandStorm"
-local shipalSandstorm = { fog = shipalSandstormFog, fogMGE = shipalSandstormFogMGE, wind = shipalSandstormWind, windMGE = shipalSandstormWindMGE,
-						colors = shipalSandstormColors, sky = shipalSandstormSky, clouds = shipalSandstormClouds, sound = shipalSandstormSound }
-
-local tropicalStormFog = { landFogDayDepth = 1.7, landFogNightDepth = 1.9 }
-local tropicalStormFogMGE = { distance = .13, offset = 100 }
-local tropicalStormWind = 2
-local tropicalStormWindMGE = 0.6
-local tropicalStormColors = {
-	ambientSunriseColor = tes3vector3.new(0.19833926856518, 0.19834020733833, 0.19834034144878),
-	ambientDayColor = tes3vector3.new(0.26627615094185, 0.266282081604, 0.26628294587135),
-	ambientSunsetColor = tes3vector3.new(0.21176472306252, 0.21176472306252, 0.21176472306252),
-	ambientNightColor = tes3vector3.new(0.1051777228713, 0.11253328621387, 0.12334341555834),
-
-	skySunriseColor = tes3vector3.new(0.3021180331707, 0.30640208721161, 0.31970238685608),
-	skyDayColor = tes3vector3.new(0.43943184614182, 0.46728873252869, 0.51149290800095),
-	skySunsetColor = tes3vector3.new(0.3021180331707, 0.30640208721161, 0.31970238685608),
-	skyNightColor = tes3vector3.new(0.087008163332939, 0.090532593429089, 0.097644492983818),
-
-	fogSunriseColor = tes3vector3.new(0.2162476927042, 0.23177614808083, 0.27332815527916),	-- Should be changed to 10
-	fogDayColor = tes3vector3.new(0.32280033826828, 0.34984081983566, 0.39182490110397),	-- 12
-	fogSunsetColor = tes3vector3.new(0.20606455206871, 0.21729429066181, 0.24860291182995),	-- 9
-	fogNightColor = tes3vector3.new(0.07522377371788, 0.07911616563797, 0.086906954646111),
-
-	sunSunriseColor = tes3vector3.new(0.10468751192093, 0.13780814409256, 0.21113251149654),
-	sunDayColor = tes3vector3.new(0.19020310044289, 0.21166664361954, 0.24804016947746),
-	sunSunsetColor = tes3vector3.new(0.10052275657654, 0.14052282273769, 0.19936349987984),
-	sunNightColor = tes3vector3.new(0.038123168051243, 0.063679918646812, 0.11018896102905),
-
-	sundiscSunsetColor = tes3vector3.new(0.50196081399918, 0.50196081399918, 0.50196081399918),
-}
-local tropicalStormSky = { cloudsMaxPercent = 1, cloudsSpeed = 10, cloudTexture = "Textures\\tx_sky_ashstorm.tga" }
-local tropicalStormStormClouds = { stormRootIndex = 1, mesh = "td\\td_tropical_cloud.nif" }
-local tropicalStormSound = "T_SndEnv_TropicalStorm"
-local tropicalStorm = { fog = tropicalStormFog, fogMGE = tropicalStormFogMGE, wind = tropicalStormWind, windMGE = tropicalStormWindMGE,
-						colors = tropicalStormColors, sky = tropicalStormSky, clouds = tropicalStormStormClouds, sound = tropicalStormSound }
+local tropicalStorm = makeCustomWeatherRecordFromSharedEngineData(weatherData.tropicalStorm)
+tropicalStorm.windMGE = 0.6
+tropicalStorm.clouds = { stormRootIndex = 1, mesh = "td\\td_tropical_cloud.nif" }
 
 local rainParticles = { "Raindrop" }
 local snowParticles = { "Snowflake", "BM_Snow_01", "tr_weather_ow_spore" }
-
--- Custom Region Weather Chances
--- region id, ash chance, blight chance, blizzard chance, clear chance, cloudy chance, foggy chance, overcast chance, rain chance, snow chance, thunder chance
-local region_weather_chances = {
-	{ "Othreleth Woods Region", 0, 0, 0, 25, 25, 5, 10, 15, 15, 5 },	-- Ash chance is set to 0 to prevent interference with sandstorms in SH
-	{ "Shipal-Shin Region", 15, 0, 0, 50, 15, 10, 5, 3, 0, 2 },
-	{ "Abecean Sea Region", 3, 0, 0, 72, 10, 5, 0, 0, 0, 10 },
-	{ "Stirk Isle Region", 3, 0, 0, 72, 10, 5, 0, 0, 0, 10 },
-	{ "Gilded Hills Region", 3, 0, 0, 55, 20, 0, 4, 10, 0, 8 },
-	{ "Gold Coast Region", 3, 0, 0, 67, 15, 0, 0, 5, 0, 10 },
-}
-
--- region id, origin x-coordinate, origin y-coordinate, y-cell top bound, y-cell bottom bound
-local region_storm_origins = {
-	-- Armun ashstorms
-	{ "Armun Ashlands Region", -132386.328, -200454.234 },	-- Should eventually be set to the large volcano west of Armun once it is made
-	{ "Velothi Mountains Region", -132386.328, -200454.234 },	-- Should be changed to Kartur Dale's ID in WBM
-	{ "Othreleth Woods Region", -132386.328, -200454.234, -29, -38 },	-- These extra regions are necessary for the same reason as the weather transition condition; leaving AA during an ashstorm without them would immediately set the origin to be Red Mountain
-	{ "Aanthirin Region", -132386.328, -200454.234 },
-	{ "Roth Roryn Region", -132386.328, -200454.234 },
-
-	-- Shipal-Shin dust storms; perhaps these should actually be tied to a function that effectively plots a circle a curve?
-	{ "Shipal-Shin Region", -18932, -448768 },
-	{ "Othreleth Woods Region", -18932, -448768, -39, -50 },
-	{ "Thirr Valley Region", -18932, -448768, -39, -50 },
-
-	-- Abecean tropical storms
-	{ "Abecean Sea Region", -1347424.000, -490135.000 },
-	{ "Colovian Highlands Region", -1347424.000, -490135.000 },
-	{ "Dasek Marsh Region", -1347424.000, -490135.000 },
-	{ "Gilded Hills Region", -1347424.000, -490135.000 },
-	{ "Gold Coast Region", -1347424.000, -490135.000 },
-	{ "Kvetchi Pass Region", -1347424.000, -490135.000 },
-	{ "Stirk Isle Region", -1347424.000, -490135.000 },
-}
 
 ---@param weather tes3weather
 ---@param vanillaFog table
@@ -526,15 +439,15 @@ function this.manageWeathers(e)
 				end
 			end
 		elseif weather.name == "Ashstorm" or (nextWeather and nextWeather.name == "Ashstorm") then
-			if extCell.region.id == "Shipal-Shin Region" then
+			local shouldApplySandstorm = weatherData.region_storm_origins["sandstorm"](extCell.region.id, extCell.gridX, extCell.gridY)
+			local shouldApplyTropicalStorm = weatherData.region_storm_origins["tropicalstorm"](extCell.region.id, extCell.gridX, extCell.gridY)
+			if shouldApplySandstorm then
 				if weather.name == "Ashstorm" then
-					this.changeWeather(weather, shipalSandstorm)
-				else
-					this.changeWeather(nextWeather, shipalSandstorm)
+					this.changeWeather(weather, sandstorm)
+				elseif (extCell.region.id ~= "Othreleth Woods Region" and extCell.region.id ~= "Thirr Valley Region") then	-- Another temporary solution for weather transitions
+					this.changeWeather(nextWeather, sandstorm)
 				end
-			elseif (extCell.region.id == "Othreleth Woods Region" or extCell.region.id == "Thirr Valley Region") and extCell.gridY < -39 then	-- Another temporary solution for weather transitions
-				this.changeWeather(weather, shipalSandstorm)
-			elseif extCell.region.id == "Abecean Sea Region" or extCell.region.id == "Stirk Isle Region" or extCell.region.id == "Gold Coast Region" or extCell.region.id == "Gilded Hills Region" or extCell.region.id == "Dasek Marsh Region" or extCell.region.id == "Kvetchi Pass Region" or extCell.region.id == "Colovian Highlands Region" then
+			elseif shouldApplyTropicalStorm then
 				if weather.name == "Ashstorm" then
 					this.changeWeather(weather, tropicalStorm)
 				else
@@ -552,21 +465,19 @@ function this.manageWeathers(e)
 end
 
 function this.changeRegionWeatherChances()
-	for _, v in pairs(region_weather_chances) do
-		local regionID, weatherChanceAsh, weatherChanceBlight, weatherChanceBlizzard, weatherChanceClear, weatherChanceCloudy, weatherChanceFoggy, weatherChanceOvercast, weatherChanceRain, weatherChanceSnow, weatherChanceThunder = unpack(v)
+	for regionID, v in pairs(weatherData.region_weather_chances) do
 		local region = tes3.findRegion(regionID)
-
 		if region then
-			region.weatherChanceAsh = weatherChanceAsh
-			region.weatherChanceBlight = weatherChanceBlight
-			region.weatherChanceBlizzard = weatherChanceBlizzard
-			region.weatherChanceClear = weatherChanceClear
-			region.weatherChanceCloudy = weatherChanceCloudy
-			region.weatherChanceFoggy = weatherChanceFoggy
-			region.weatherChanceOvercast = weatherChanceOvercast
-			region.weatherChanceRain = weatherChanceRain
-			region.weatherChanceSnow = weatherChanceSnow
-			region.weatherChanceThunder = weatherChanceThunder
+			region.weatherChanceAsh = v.ash
+			region.weatherChanceBlight = v.blight
+			region.weatherChanceBlizzard = v.blizzard
+			region.weatherChanceClear = v.clear
+			region.weatherChanceCloudy = v.cloudy
+			region.weatherChanceFoggy = v.foggy
+			region.weatherChanceOvercast = v.overcast
+			region.weatherChanceRain = v.rain
+			region.weatherChanceSnow = v.snow
+			region.weatherChanceThunder = v.thunder
 		end
 	end
 end
@@ -582,25 +493,25 @@ function this.changeStormOrigin(e)
 	end
 
 	if weather and weather.index == tes3.weather.ash or weather.index == tes3.weather.blight then
-		for _, v in pairs(region_storm_origins) do
-			local regionID, xCoord, yCoord, yUpperLimit, yLowerLimit = unpack(v, 1, 5)
-
-			local extCell = common.getExteriorCell(tes3.player.cell)
-			if extCell and extCell.region and extCell.region.id == regionID and (not yUpperLimit or (extCell.gridY <= yUpperLimit and extCell.gridY >= yLowerLimit)) then	-- I would like to just use getRegion, but *noooooo*, I have to account for regions between ones with different ashstorm origins like OW
-				weather.stormOrigin = tes3vector2.new(xCoord, yCoord)
+		local extCell = common.getExteriorCell(tes3.player.cell)
+		if extCell and extCell.region then
+			local stormOrigin = weatherData.region_storm_origins["ashstorm"](extCell.region.id, extCell.gridX, extCell.gridY)
+				or weatherData.region_storm_origins["sandstorm"](extCell.region.id, extCell.gridX, extCell.gridY)
+				or weatherData.region_storm_origins["tropicalstorm"](extCell.region.id, extCell.gridX, extCell.gridY)
+			if stormOrigin then
+				weather.stormOrigin = tes3vector2.new(stormOrigin[1], stormOrigin[2])
 				return
 			end
 		end
-
 		weather.stormOrigin = defaultStormOrigin	-- This kind of solution shouldn't be necessary, but MWSE doesn't allow for weathers to be nicely reset to their default settings
 	end
 end
 
 ---@param e soundObjectPlayEventData
 function this.silenceCreatures(e)
-	if e.sound.id == "T_SndCrea_SeagullScream1" or e.sound.id == "T_SndCrea_SeagullScream2" or e.sound.id == "T_SndCrea_SeagullFlap" then	-- Could also account for T_SndCrea_MastreeveMoan, T_SndCrea_MastreeveRoar, T_SndCrea_MastreeveScream?
-		if tes3.getCurrentWeather().index == tes3.weather.ash then
-			return false	-- Seeing the birds fly in a tropical storm is bad enough, having to hear them as well is just insulting
+	if tes3.getCurrentWeather().index == tes3.weather.ash then
+		if weatherData.weather_muted_sounds["tropicalstorm"][e.sound.id] then
+			return false
 		end
 	end
 end
